@@ -261,7 +261,9 @@
     };
 
     Service = {
-      ExecStart = "${pkgs.waybar}/bin/waybar";
+      # Wrapper fills in the LG tile connector names (they swap between boots)
+      # before exec'ing waybar; see scripts/lg-tiles.sh.
+      ExecStart = "%h/.config/scripts/lg-tiles.sh waybar";
       Restart = "on-failure";
       RestartSec = 1;
     };
@@ -292,6 +294,18 @@
   };
 
   # (home.packages declared earlier in this file with the voxtype config.)
+
+  # hypr/hyprland.conf sources this; scripts/lg-tiles.sh rewrites it from the
+  # LG's EDID tile locations. Seed the usual mapping so the source never
+  # points at a missing file on a fresh profile.
+  home.activation.seedLgTiles =
+    config.lib.dag.entryAfter [ "writeBoundary" ] ''
+      f="$HOME/.local/state/hypr/lg-tiles.conf"
+      if [ ! -f "$f" ]; then
+        mkdir -p "$(dirname "$f")"
+        printf '%s\n' '$lgLeft = DP-7' '$lgRight = DP-8' > "$f"
+      fi
+    '';
 
   # Trust the Wintermute local CA in the user NSS DB used by Chromium/Brave.
   # Firefox picks up the system trust via ImportEnterpriseRoots (NixOS module).

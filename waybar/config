@@ -1,14 +1,16 @@
 // Three bars sharing the module definitions in modules.json. The LG UltraFine
-// is driven as two side-by-side tiles (DP-7 left, DP-8 right), so the bar is
+// is driven as two side-by-side tiles, so the bar is
 // split across them like one wide menubar: page dots on the left tile, the
 // status widgets on the right tile. Every other output gets the full bar.
+// @LG_LEFT@ / @LG_RIGHT@ are filled in with the tiles' connector names by
+// scripts/lg-tiles.sh, which launches Waybar (the names swap between boots).
 [
   {
     "name": "lg-left",
     "include": ["~/.config/waybar/modules.json"],
     "layer": "top",
     "position": "top",
-    "output": "DP-7",
+    "output": "@LG_LEFT@",
     "height": 60,
     "spacing": 12,
     "modules-left": ["hyprland/workspaces"]
@@ -18,7 +20,7 @@
     "include": ["~/.config/waybar/modules.json"],
     "layer": "top",
     "position": "top",
-    "output": "DP-8",
+    "output": "@LG_RIGHT@",
     "height": 60,
     "spacing": 12,
     "modules-right": [
@@ -42,7 +44,7 @@
     "include": ["~/.config/waybar/modules.json"],
     "layer": "top",
     "position": "top",
-    "output": ["!DP-7", "!DP-8", "*"],
+    "output": ["!@LG_LEFT@", "!@LG_RIGHT@", "*"],
     "height": 60,
     "spacing": 12,
     "modules-left": ["hyprland/workspaces"],

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Paired LG "page" switching, bound to Super+Left / Super+Right.
 #
-# The LG is two tiles (DP-7 left, DP-8 right). Pages use a FIXED workspace map,
+# The LG is two tiles (left and right, per lg-tiles.sh). Pages use a FIXED workspace map,
 # not the tiles' current workspace lists, so it is robust when an app spawns a
 # window on another space and desyncs the tiles: pressing the key always drives
 # BOTH tiles to the same known page, which re-aligns them.
 #
-#   page k  ->  left tile (DP-7) workspace 2k-1,  right tile (DP-8) workspace 2k
+#   page k  ->  left tile workspace 2k-1,  right tile workspace 2k
 #   page 1 = (1,2)   page 2 = (3,4)   page 3 = (5,6)   page 4 = (7,8)
 #
 # On the laptop (or when the LG is absent) it just cycles that screen's own
@@ -23,8 +23,7 @@ esac
 
 command -v hyprctl >/dev/null 2>&1 || { echo "hyprctl not found" >&2; exit 1; }
 
-left=DP-7
-right=DP-8
+read -r left right <<<"$(~/.config/scripts/lg-tiles.sh get)"
 pages=4   # keep in step with the persistent workspaces 1-8 in hyprland.conf
 
 mons=$(hyprctl monitors)
