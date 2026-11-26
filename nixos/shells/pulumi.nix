@@ -14,7 +14,11 @@
       pkgs.typescript-language-server
       pkgs.go
 
-      pkgs.google-cloud-sdk
+      # `gcloud components install` can't write to the Nix store, so the
+      # GKE auth plugin (needed by kubectl for GKE clusters) is baked in here
+      (pkgs.google-cloud-sdk.withExtraComponents [
+        pkgs.google-cloud-sdk.components.gke-gcloud-auth-plugin
+      ])
       pkgs.kubectl
     ];
   };
