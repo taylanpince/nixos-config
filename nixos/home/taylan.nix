@@ -3,16 +3,8 @@
 {
   imports = [
     voxtype.homeManagerModules.default
-    # Pennyworth runs on its server (D-84); this laptop reaches it through a tunnel.
+    # Pennyworth runs on its server (D-84); this laptop is a client, like the phone.
     ./pennyworth-client.nix
-  ];
-
-  # Pennyworth todo list CLI (tasks live in Paperclip): `todo`, `todo add …`, `todo brief`.
-  home.packages = [
-    pkgs.restic # scripts/backup.sh and restore.sh by hand (`restic snapshots`, too)
-    (pkgs.writeShellScriptBin "todo" ''
-      exec ${pkgs.nodejs_24}/bin/node /home/taylan/development/pennyworth/scripts/todo.mjs "$@"
-    '')
   ];
 
   home.username = "taylan";
@@ -241,7 +233,7 @@
     };
   };
 
-  # (home.packages declared earlier in this file with the voxtype config.)
+  # (No home.packages here: packages come from the system profile.)
 
   # hypr/hyprland.conf sources this; scripts/lg-tiles.sh rewrites it from the
   # LG's EDID tile locations. Seed the usual mapping so the source never

@@ -17,6 +17,10 @@
   # https://go.polygon.org/<path>. WARP's DNS doesn't answer for "go" here.
   networking.hosts."34.54.162.223" = [ "go" ];
 
+  # The Pennyworth board (tailscale serve on its server, D-84). WARP's DNS doesn't answer for
+  # tailnet names, and the browser needs the name for the certificate and its pairing cookie.
+  networking.hosts."100.87.71.107" = [ "pennyworth.taila10490.ts.net" ];
+
   systemd.services.NetworkManager.serviceConfig = {
     TimeoutStopSec = "10s";
     SendSIGKILL = true;
