@@ -19,8 +19,8 @@ read -r lg_left lg_right <<<"$(~/.config/scripts/lg-tiles.sh get)"
 tiles=("$lg_left" "$lg_right")
 # Keep the re-add geometry in step with hypr/hyprland.conf.
 declare -A geometry=(
-  [$lg_left]="2560x2880@60,2880x0,1"
-  [$lg_right]="2560x2880@60,5440x0,1"
+  [$lg_left]="2560x2880@60,0x0,1"
+  [$lg_right]="2560x2880@60,2560x0,1"
 )
 log="${XDG_STATE_HOME:-$HOME/.local/state}/lg-dpms-cycle.log"
 mkdir -p "$(dirname "$log")"
