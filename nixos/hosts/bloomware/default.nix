@@ -23,6 +23,7 @@
     ../../nordvpn.nix
     ../../modules/cloudflare-warp.nix
     ../../modules/tailscale.nix
+    ../../modules/ssh.nix
     ../../modules/logging.nix
     ../../modules/power.nix
     ../../modules/wifi-resume.nix
