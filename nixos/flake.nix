@@ -4,7 +4,8 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
-    # Independent pin used ONLY by the `llm` devshell (claude-code, codex, opencode).
+    # Independent pin for AI CLIs (claude-code, codex, opencode) and the agent
+    # factory runtime (herdr-core): the `llm` devshell and home/agents.nix.
     # Kept separate so bumping AI CLIs never drags the system nixpkgs along.
     # Bump with: nix flake update nixpkgs-llm
     nixpkgs-llm.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -99,6 +100,8 @@
         specialArgs = {
           kernelPackages = pkgsKernel.linuxPackages_6_18;
           warpPackage = pkgsWarp.cloudflare-warp;
+          # AI CLIs + agent runtime (herdr-core) for modules; see home/agents.nix.
+          inherit pkgsLlm;
         };
         modules = [
           ./configuration.nix
@@ -111,7 +114,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "hm-backup";
-            home-manager.extraSpecialArgs = { inherit voxtype; };
+            home-manager.extraSpecialArgs = { inherit voxtype pkgsLlm; };
             home-manager.users.taylan = import ./home/taylan.nix;
           }
         ];
