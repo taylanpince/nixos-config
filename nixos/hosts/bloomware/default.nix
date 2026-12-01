@@ -26,6 +26,7 @@
     ../../modules/logging.nix
     ../../modules/power.nix
     ../../modules/wifi-resume.nix
+    ../../modules/lg-charge-guard.nix
     ../../modules/pennyworth-mdns.nix
     ../../modules/ca-trust.nix
   ];

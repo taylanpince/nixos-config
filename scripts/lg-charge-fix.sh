@@ -8,6 +8,9 @@
 # the charge port to the charger fixes it; the override clears when that port is
 # unplugged or the EC resets, so it has to be re-applied per connect.
 #
+# nixos/modules/lg-charge-guard.nix now does this automatically on every LG connect; this is
+# the manual fallback.
+#
 # EC port numbers match /sys/class/typec/portN (charger usually 0, LG 3); `status`
 # lists the online sources if the charger is somewhere else.
 #
