@@ -40,6 +40,7 @@ sudo nix-collect-garbage -d     # Clean old generations
 - `falcon.nix` - CrowdStrike Falcon sensor with FHS wrapper
 - `kolide.nix` - Kolide compliance agent with dpkg status shim
 - `shells/*.nix` - Development shell definitions (go, python, node, pulumi)
+- `modules/ssh.nix`, `home/agents.nix`, `pkgs/rodeo` - Agent factory (see below)
 
 ### Desktop Environment
 - `hypr/hyprland.conf` - Window manager keybindings, layouts, rules
@@ -96,3 +97,40 @@ Edit `hypr/hyprland.conf` - uses SUPER as mod key, vim-style navigation (H/J/K/L
 
 ### Enterprise Security
 CrowdStrike and Kolide require manual setup steps documented in `KOLIDE.md`. The dpkg status shim in `kolide.nix` satisfies Kolide's package-based compliance checks on NixOS.
+
+## Agent factory
+
+A local coding-agent "software factory", driven from a TUI and reachable from
+the phone.
+
+**What's installed** (`nixos/home/agents.nix`, on the login PATH):
+- `hc` (herdr-core), `claude` (claude-code) and `codex`, from the
+  `nixpkgs-llm` pin;
+- `rodeo` 0.2.1, the TUI for `hc`, packaged in `nixos/pkgs/rodeo` from the
+  static musl release binary;
+- `python3` and `node` (24) from the system pin, for Factory and Heeler's
+  Host Helper.
+
+They must be on the login PATH, not only in the `llm` devshell: panes inherit
+the PATH of whatever starts the `hc` core (a reboot, or the phone connecting
+first). `~/.config/herdr-core/config.toml` is managed (`draft_wait = 600`).
+`users.users.taylan.linger` keeps the core and Host Helper running after
+logout. The Factory v2 skill is a live clone at `~/development/factory`.
+`~/.claude/skills/factory2` and `~/.agents/skills/factory2` link to its
+`skill/`, so `git pull` there updates it without a rebuild.
+
+**Upgrading.** Never use `hc update`; upgrades come from the flake:
+- `hc`, claude-code, codex and opencode: `nix flake update nixpkgs-llm` (in
+  `nixos/`). Check that the opencode override in `nixos/shells/llm.nix`
+  still builds.
+- Rodeo: bump `version` in `nixos/pkgs/rodeo/default.nix` and set `hash`
+  from the release's published `.sha256`.
+
+**SSH exposure** (`nixos/modules/ssh.nix`). OpenSSH listens only on this
+laptop's tailnet address, accepts keys only (`~/.ssh/authorized_keys`, where
+Heeler's pairing writes), and allows only `taylan` from the phone's tailnet
+address. Port 22 on `tailscale0` from any other source is dropped in the
+iptables `raw` table. A rule in `nixos-fw` would never fire, because
+tailscaled's `ts-input` chain accepts tailnet traffic first. The tailnet
+policy in the Tailscale admin console also limits port 22 to the phone. Both
+IPs in `ssh.nix` need updating if either device rejoins the tailnet.
