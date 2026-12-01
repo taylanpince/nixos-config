@@ -27,18 +27,16 @@ let
   # nixpkgs-llm lags upstream opencode; bump version + both hashes here.
   # To get the node_modules hash, set it to lib.fakeHash and build.
   opencode = pkgsLlm.opencode.overrideAttrs (final: prev: {
-    version = "1.18.33";
+    version = "2.4.3";
     src = pkgsLlm.fetchFromGitHub {
       owner = "anomalyco";
       repo = "opencode";
       tag = "v${final.version}";
-      hash = "sha256-x1ZG4/zsL1/EfpelNByRMi5mSHumXfmoq/LPQ3+jhrc=";
+      hash = "sha256-pNxwS2rlG+P3513tUl2XojZBLzbMfaO3gr/EkgYZgfA=";
     };
-    passthru = prev.passthru // {
-      node_modules = prev.passthru.node_modules.overrideAttrs {
-        inherit (final) version src;
-        outputHash = "sha256-3QJzASZSJfWqbFpbxzIQ/ZRRaFX8KAF4Jd2BI6v9e+s=";
-      };
+    # node_modules already follows version/src (it's built from finalAttrs).
+    node_modules = prev.node_modules.overrideAttrs {
+      outputHash = "sha256-8o8VzhRp/9hHY9ShXYNgC2LenEYvMNPYxrk9yofxYOU=";
     };
   });
 in
