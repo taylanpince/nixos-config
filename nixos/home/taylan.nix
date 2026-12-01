@@ -5,6 +5,8 @@
     voxtype.homeManagerModules.default
     # Pennyworth runs on its server (D-84); this laptop is a client, like the phone.
     ./pennyworth-client.nix
+    # hc + Rodeo + AI CLIs on the login PATH, hc config, Factory skill links.
+    ./agents.nix
   ];
 
   home.username = "taylan";
@@ -233,7 +235,8 @@
     };
   };
 
-  # (No home.packages here: packages come from the system profile.)
+  # (No home.packages here: packages come from the system profile. The one
+  # exception is the agent factory in agents.nix, pinned to nixpkgs-llm.)
 
   # hypr/hyprland.conf sources this; scripts/lg-tiles.sh rewrites it from the
   # LG's EDID tile locations. Seed the usual mapping so the source never
