@@ -77,9 +77,9 @@ own re-reads the *old* Nix-store copy, so it can't pick up an unbuilt edit.)
 
 **Directly symlinked (live immediately).** These are excluded from home-manager
 and symlinked straight to the repo, so edits apply on the next app restart with
-no rebuild: `waybar`, `kitty`, `wofi`, `rofi`, `wob`, `swaync`. One-time setup:
+no rebuild: `waybar`, `kitty`, `ghostty`, `wofi`, `rofi`, `wob`, `swaync`. One-time setup:
 ```bash
-for a in waybar kitty wofi rofi wob swaync; do ln -sfn ~/config/$a ~/.config/$a; done
+for a in waybar kitty ghostty wofi rofi wob swaync; do ln -sfn ~/config/$a ~/.config/$a; done
 ```
 
 ### Adding System Packages

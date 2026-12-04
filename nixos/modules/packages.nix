@@ -106,6 +106,7 @@ in
 
     # Bash and Terminal
     kitty
+    ghostty
     tmux
     starship
     bash-completion

@@ -61,10 +61,10 @@
   xdg.configFile."starship/starship.toml".source = ../../starship/starship.toml;
 
   # Desktop config. hypr/wlogout stay declarative. waybar was already excluded
-  # (mutable symlinks for display switching); kitty/wofi/rofi/wob/swaync are now
+  # (mutable symlinks for display switching); kitty/ghostty/wofi/rofi/wob/swaync are now
   # ALSO excluded and symlinked from the checkout so theme.sh can swap theme
   # files at runtime:
-  #   for a in waybar kitty wofi rofi wob swaync; do ln -sfn ~/config/$a ~/.config/$a; done
+  #   for a in waybar kitty ghostty wofi rofi wob swaync; do ln -sfn ~/config/$a ~/.config/$a; done
   xdg.configFile."hypr".source = ../../hypr;
   xdg.configFile."wlogout".source = ../../wlogout;
 

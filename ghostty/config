@@ -1,0 +1,28 @@
+# Ghostty, set up to match kitty/kitty.conf.
+# Symlinked straight from the repo (like kitty), so edits apply on reload
+# (ctrl+shift+,) with no rebuild:  ln -sfn ~/config/ghostty ~/.config/ghostty
+
+font-family = JetBrainsMono Nerd Font
+font-size = 24
+
+window-padding-x = 12,6
+window-padding-y = 6
+
+# kitty's transparency comes from a Hyprland window rule (opacity 0.92).
+background-opacity = 0.92
+
+# Solarized, ported from kitty's theme files (themes/). Ghostty follows the
+# desktop color-scheme that waybar/scripts/theme.sh sets, so no symlink swap.
+theme = light:solarized-light,dark:solarized-dark
+
+# Tabs on top, no GTK header bar (Hyprland draws no decorations either).
+gtk-titlebar = false
+gtk-tabs-location = top
+
+# Same keys as kitty.
+keybind = ctrl+shift+]=next_tab
+keybind = ctrl+shift+[=previous_tab
+keybind = ctrl+shift+t=new_tab
+keybind = performable:ctrl+c=copy_to_clipboard
+keybind = ctrl+v=paste_from_clipboard
+keybind = shift+enter=text:\x1b\r
