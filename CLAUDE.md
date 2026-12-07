@@ -40,7 +40,7 @@ sudo nix-collect-garbage -d     # Clean old generations
 - `falcon.nix` - CrowdStrike Falcon sensor with FHS wrapper
 - `kolide.nix` - Kolide compliance agent with dpkg status shim
 - `shells/*.nix` - Development shell definitions (go, python, node, pulumi)
-- `modules/ssh.nix`, `home/agents.nix`, `pkgs/rodeo` - Agent factory (see below)
+- `modules/ssh.nix`, `home/agents.nix`, `pkgs/rodeo`, `pkgs/herdr-select` - Agent factory (see below)
 
 ### Desktop Environment
 - `hypr/hyprland.conf` - Window manager keybindings, layouts, rules
@@ -106,8 +106,10 @@ the phone.
 **What's installed** (`nixos/home/agents.nix`, on the login PATH):
 - `hc` (herdr-core), `claude` (claude-code) and `codex`, from the
   `nixpkgs-llm` pin;
-- `rodeo` 0.2.1, the TUI for `hc`, packaged in `nixos/pkgs/rodeo` from the
-  static musl release binary;
+- `rodeo`, the TUI for `hc`: Peter Kieltyka's fork (the one Factory's docs
+  link to), built from a pinned commit in `nixos/pkgs/rodeo`;
+- `herdr-select`, a picker for `hc` sessions that opens the chosen one in
+  rodeo (`nixos/pkgs/herdr-select`);
 - `python3` and `node` (24) from the system pin, for Factory and Heeler's
   Host Helper.
 
@@ -116,15 +118,23 @@ the PATH of whatever starts the `hc` core (a reboot, or the phone connecting
 first). `~/.config/herdr-core/config.toml` is managed (`draft_wait = 600`).
 `users.users.taylan.linger` keeps the core and Host Helper running after
 logout. The Factory v2 skill is a live clone at `~/development/factory`.
-`~/.claude/skills/factory2` and `~/.agents/skills/factory2` link to its
+`~/.claude/skills/factory` and `~/.agents/skills/factory` link to its
 `skill/`, so `git pull` there updates it without a rebuild.
+
+**Using it.** SUPER+SHIFT+Return opens herdr-select in Ghostty. Pick or
+create a session (Factory runs one team per session) and it opens in rodeo.
+In the first pane, cd to the project, start `claude`, then run
+`/factory setup` once and `/factory up`. Detach rodeo with `ctrl+b` then `q`;
+the team keeps running in `hc`.
 
 **Upgrading.** Never use `hc update`; upgrades come from the flake:
 - `hc`, claude-code, codex and opencode: `nix flake update nixpkgs-llm` (in
   `nixos/`). Check that the opencode override in `nixos/shells/llm.nix`
   still builds.
-- Rodeo: bump `version` in `nixos/pkgs/rodeo/default.nix` and set `hash`
-  from the release's published `.sha256`.
+- Rodeo and herdr-select: build from source with `pkgsLlm` (they need newer
+  Rust and Go than the system pin). Bump the pinned commit and hashes as
+  described at the top of each `default.nix`.
+- Factory: `git pull` in `~/development/factory`.
 
 **SSH exposure** (`nixos/modules/ssh.nix`). OpenSSH listens only on this
 laptop's tailnet address, accepts keys only (`~/.ssh/authorized_keys`, where
