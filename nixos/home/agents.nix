@@ -1,11 +1,15 @@
 { config, pkgs, pkgsLlm, ... }:
 
 # Local coding-agent "software factory": herdr-core (`hc`) keeps the agent
-# terminals alive, Rodeo is its TUI, Factory v2 runs Claude Code + Codex teams
-# in hc panes, and the phone (Heeler / Herdr Mobile) attaches over SSH
-# (modules/ssh.nix). herdr-core and the AI CLIs come from the nixpkgs-llm pin.
+# terminals alive, Rodeo (pkieltyka's fork) is its TUI, herdr-select picks
+# the session, Factory v2 runs Claude Code + Codex teams in hc panes, and the
+# phone (Heeler / Herdr Mobile) attaches over SSH (modules/ssh.nix).
+# herdr-core and the AI CLIs come from the nixpkgs-llm pin.
 let
-  rodeo = pkgs.callPackage ../pkgs/rodeo { };
+  # Both need toolchains newer than the system pin (Rust 1.99, Go 1.27.3).
+  rodeo = pkgsLlm.callPackage ../pkgs/rodeo { };
+  herdr-select = pkgsLlm.callPackage ../pkgs/herdr-select { };
+  factorySkill = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/development/factory/skill";
 in
 {
   # These must be on the LOGIN PATH, not only in the `llm` devshell: whatever
@@ -16,6 +20,7 @@ in
   home.packages = [
     pkgsLlm.herdr-core
     rodeo
+    herdr-select
     pkgsLlm.claude-code
     pkgsLlm.codex
     pkgs.python3
@@ -30,12 +35,10 @@ in
     draft_wait = 600
   '';
 
-  # Factory v2 skill, not vendored (release candidate, changes daily). Both
-  # links point at the live clone, so `git pull` there updates it without a
-  # rebuild. Clone once:
+  # Factory v2 skill (`/factory` in Claude Code, `$factory` in Codex), not
+  # vendored: it changes daily. Both links point at the live clone, so
+  # `git pull` there updates it without a rebuild. Clone once:
   #   git clone https://github.com/pkieltyka/factory ~/development/factory
-  home.file.".claude/skills/factory2".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/development/factory/skill";
-  home.file.".agents/skills/factory2".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/development/factory/skill";
+  home.file.".claude/skills/factory".source = factorySkill;
+  home.file.".agents/skills/factory".source = factorySkill;
 }
