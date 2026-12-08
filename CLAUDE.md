@@ -112,6 +112,9 @@ the phone.
   rodeo (`nixos/pkgs/herdr-select`);
 - `python3` and `node` (24) from the system pin, for Factory and Heeler's
   Host Helper.
+- `penny`, Pennyworth's board from the command line, built from a pinned
+  Pennyworth commit in `nixos/pkgs/penny` and installed by
+  `nixos/home/pennyworth-client.nix`.
 
 They must be on the login PATH, not only in the `llm` devshell: panes inherit
 the PATH of whatever starts the `hc` core (a reboot, or the phone connecting
@@ -120,6 +123,16 @@ first). `~/.config/herdr-core/config.toml` is managed (`draft_wait = 600`).
 logout. The Factory v2 skill is a live clone at `~/development/factory`.
 `~/.claude/skills/factory` and `~/.agents/skills/factory` link to its
 `skill/`, so `git pull` there updates it without a rebuild.
+
+**Pennyworth's board from agents.** The `penny` skill
+(`nixos/pkgs/penny/SKILL.md`, linked into `~/.claude/skills/penny` and
+`~/.agents/skills/penny`) tells Claude Code and Codex sessions how to read the
+board and keep their tasks up to date. What they write is marked as a local
+agent's on the board, never as your word. Sign each machine in once with
+`penny login https://pennyworth.taila10490.ts.net` and approve the code on the
+board (Settings, then Command line, lists and removes sign-ins). The token is
+kept in `~/.config/penny/config.json`. Agents never sign in themselves: if
+`penny whoami` says it isn't signed in, they ask you.
 
 **Using it.** SUPER+SHIFT+Return opens herdr-select in Ghostty. Pick or
 create a session (Factory runs one team per session) and it opens in rodeo.
@@ -135,6 +148,9 @@ the team keeps running in `hc`.
   Rust and Go than the system pin). Bump the pinned commit and hashes as
   described at the top of each `default.nix`.
 - Factory: `git pull` in `~/development/factory`.
+- penny: set `rev` and `hash` in `nixos/pkgs/penny/default.nix` to a newer
+  Pennyworth master commit (the command is in that file), then `make switch`.
+  The skill is in the same folder; keep it in step with `penny --help`.
 
 **SSH exposure** (`nixos/modules/ssh.nix`). OpenSSH listens only on this
 laptop's tailnet address, accepts keys only (`~/.ssh/authorized_keys`, where
