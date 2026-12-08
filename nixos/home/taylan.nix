@@ -235,8 +235,9 @@
     };
   };
 
-  # (No home.packages here: packages come from the system profile. The one
-  # exception is the agent factory in agents.nix, pinned to nixpkgs-llm.)
+  # (No home.packages here: packages come from the system profile. The
+  # exceptions are the agent factory in agents.nix, pinned to nixpkgs-llm,
+  # and penny in pennyworth-client.nix.)
 
   # hypr/hyprland.conf sources this; scripts/lg-tiles.sh rewrites it from the
   # LG's EDID tile locations. Seed the usual mapping so the source never
