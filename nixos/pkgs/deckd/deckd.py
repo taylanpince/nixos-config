@@ -302,7 +302,10 @@ class Deck:
         img = PILHelper.create_key_image(self.deck, background=bg)
         d = ImageDraw.Draw(img)
         w, h = img.size
-        d.text((w / 2, h * 0.40), glyph, font=self.fonts["glyph"], fill=fg, anchor="mm")
+        # Centre the icon on its ink, not its cell: Nerd Font icons are
+        # wider than the monospace cell and overhang it on the right.
+        l, t, r, b = d.textbbox((0, 0), glyph, font=self.fonts["glyph"])
+        d.text((w / 2 - (l + r) / 2, h * 0.40 - (t + b) / 2), glyph, font=self.fonts["glyph"], fill=fg)
         d.text((w / 2, h * 0.78), label, font=self.fonts["label"], fill=fg, anchor="mm")
         if sub:
             d.text((w - 4, 3), sub, font=self.fonts["sub"], fill=fg, anchor="ra")
