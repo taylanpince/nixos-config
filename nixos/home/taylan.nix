@@ -7,6 +7,8 @@
     ./pennyworth-client.nix
     # hc + Rodeo + AI CLIs on the login PATH, hc config, Factory skill links.
     ./agents.nix
+    # Stream Deck Mini on the desk: office light, Key Light, mic, etc.
+    ./streamdeck.nix
   ];
 
   home.username = "taylan";

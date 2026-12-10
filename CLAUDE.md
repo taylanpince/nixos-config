@@ -41,6 +41,7 @@ sudo nix-collect-garbage -d     # Clean old generations
 - `kolide.nix` - Kolide compliance agent with dpkg status shim
 - `shells/*.nix` - Development shell definitions (go, python, node, pulumi)
 - `modules/ssh.nix`, `home/agents.nix`, `pkgs/rodeo`, `pkgs/herdr-select` - Agent factory (see below)
+- `home/streamdeck.nix`, `pkgs/deckd`, `modules/streamdeck.nix` - Stream Deck Mini daemon (office Shelly light, Key Light, mic/sound mute, DND, lock); key layout and actions are in `pkgs/deckd/deckd.py`, device hosts in `home/streamdeck.nix`, logs via `journalctl --user -u deckd`
 
 ### Desktop Environment
 - `hypr/hyprland.conf` - Window manager keybindings, layouts, rules

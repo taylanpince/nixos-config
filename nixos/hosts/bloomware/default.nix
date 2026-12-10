@@ -30,6 +30,7 @@
     ../../modules/lg-charge-guard.nix
     ../../modules/pennyworth-mdns.nix
     ../../modules/ca-trust.nix
+    ../../modules/streamdeck.nix
   ];
 
   networking.hostName = "bloomware";
