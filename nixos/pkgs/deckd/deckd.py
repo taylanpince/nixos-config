@@ -198,7 +198,7 @@ class MeetingRecord(Key):
     """scripts/meeting-record.sh, same as SUPER+ALT+C. Records the call,
     then transcribes it with whisper in the background."""
 
-    label = "Meeting"
+    label = "Record"
     state_dir = os.path.join(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"), "meeting-record")
 
     def face(self):
@@ -211,7 +211,7 @@ class MeetingRecord(Key):
             return Face(G_MEETING, "Recording", fg=BASE, bg=RED)
         if cls == "transcribing":
             return Face(G_MEETING, "Transcribe", fg=BASE, bg=YELLOW, sub=self._progress())
-        return Face(G_MEETING, "Meeting", fg=TEXT)
+        return Face(G_MEETING, "Record", fg=TEXT)
 
     def _progress(self):
         # The script runs whisper with --print-progress into this log.
@@ -262,7 +262,13 @@ class Factory(Key):
             terms = json.loads(run("hc", "ls", "--json"))["terminals"]
         except (ValueError, KeyError, subprocess.TimeoutExpired):
             return OFFLINE(self.label)
-        states = [t["status"]["state"] for t in terms if t.get("status")]
+        # hc reports status as a string ("working", "blocked", "done",
+        # "idle", "error"); older builds wrapped it as {"state": ...}.
+        states = [
+            st.get("state") if isinstance(st, dict) else st
+            for st in (t.get("status") for t in terms)
+            if st
+        ]
         if not states:
             return Face(G_ROBOT, "Factory", fg=SUBTEXT)
         n = lambda st: sum(1 for x in states if x == st)
