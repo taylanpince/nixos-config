@@ -44,6 +44,13 @@
       user.name = "Taylan Pince";
       user.email = "taylanpince@gmail.com";
     };
+    # Global gitignore (~/.config/git/ignore).
+    ignores = [
+      "**/.claude/settings.local.json"
+      ".primer"
+      "FACTORY.md"
+      "factory.toml"
+    ];
   };
 
   xdg.enable = true;
