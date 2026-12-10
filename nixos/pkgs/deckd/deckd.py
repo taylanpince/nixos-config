@@ -52,6 +52,11 @@ G_DICTATE = "\U000f05cb"
 G_ROBOT = "\U000f06a9"
 G_OFFLINE = "\U000f05aa"
 
+# Icons whose visual centre isn't the middle of their ink: the fraction
+# across the ink box to put at the key's centre (default 0.5). Dictation
+# centres the person; its sound waves hang off to the right.
+OPTICAL_X = {G_DICTATE: 0.359}
+
 
 def http_json(url, data=None, method="GET", timeout=2.0):
     body = json.dumps(data).encode() if data is not None else None
@@ -305,7 +310,8 @@ class Deck:
         # Centre the icon on its ink, not its cell: Nerd Font icons are
         # wider than the monospace cell and overhang it on the right.
         l, t, r, b = d.textbbox((0, 0), glyph, font=self.fonts["glyph"])
-        d.text((w / 2 - (l + r) / 2, h * 0.40 - (t + b) / 2), glyph, font=self.fonts["glyph"], fill=fg)
+        cx = l + (r - l) * OPTICAL_X.get(glyph, 0.5)
+        d.text((w / 2 - cx, h * 0.40 - (t + b) / 2), glyph, font=self.fonts["glyph"], fill=fg)
         d.text((w / 2, h * 0.78), label, font=self.fonts["label"], fill=fg, anchor="mm")
         if sub:
             d.text((w - 4, 3), sub, font=self.fonts["sub"], fill=fg, anchor="ra")
