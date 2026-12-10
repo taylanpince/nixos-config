@@ -2,10 +2,12 @@
 
 # Stream Deck Mini on the office desk, driven by deckd (pkgs/deckd).
 #
-#   [ Office light ] [ Key Light ] [ Mic ]
-#   [ Sound        ] [ DND       ] [ Lock ]
+#   [ Office light ] [ Key Light ] [ Mic     ]
+#   [ Meeting rec  ] [ Dictation ] [ Factory ]
 #
-# Tap toggles. Hold steps brightness on the two lights. Keys poll their
+# Tap toggles. Hold steps brightness on the two lights. Meeting rec and
+# Dictation run the same commands as SUPER+ALT+C and SUPER+C. Factory shows
+# hc agents (peach = one is waiting on you) and focuses the rodeo window. Keys poll their
 # state, so changes made elsewhere (wall buttons, apps, waybar) show up.
 # Lights are reached directly on the LAN (no cloud, no hub) by their mDNS
 # names, which survive DHCP changes. The deck works only while this laptop

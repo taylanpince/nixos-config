@@ -3,7 +3,7 @@
 Six keys (3x2). Tap runs the key's action; hold (>= HOLD_S) runs its
 secondary action, if it has one. Every key polls its own state and redraws
 only when that state changes, so the deck mirrors changes made elsewhere
-(wall buttons, the Shelly app, waybar's mic toggle).
+(wall buttons, the Shelly app, waybar, keyboard shortcuts).
 
 The deck vanishes on suspend and replugs; the main loop simply reopens it.
 
@@ -12,6 +12,8 @@ Config: a JSON file (path in argv[1]) written by nixos/home/streamdeck.nix.
 
 import json
 import logging
+import os
+import re
 import subprocess
 import sys
 import threading
@@ -37,6 +39,7 @@ PEACH = "#fab387"
 RED = "#f38ba8"
 GREEN = "#a6e3a1"
 MAUVE = "#cba6f7"
+BLUE = "#89b4fa"
 
 # Nerd Font (Material Design) glyphs.
 G_BULB_ON = "\U000f06e8"
@@ -44,11 +47,9 @@ G_BULB_OFF = "\U000f0336"
 G_LAMP = "\U000f06b5"
 G_MIC = "\U000f036c"
 G_MIC_OFF = "\U000f036d"
-G_VOL = "\U000f057e"
-G_VOL_OFF = "\U000f0581"
-G_BELL = "\U000f009a"
-G_BELL_OFF = "\U000f009b"
-G_LOCK = "\U000f033e"
+G_MEETING = "\U000f0849"
+G_DICTATE = "\U000f05cb"
+G_ROBOT = "\U000f06a9"
 G_OFFLINE = "\U000f05aa"
 
 
@@ -63,6 +64,19 @@ def http_json(url, data=None, method="GET", timeout=2.0):
 
 def run(*cmd):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=5).stdout.strip()
+
+
+def hyprctl(*args):
+    # deckd outlives logins (the user manager lingers), so the
+    # HYPRLAND_INSTANCE_SIGNATURE it started with can be stale: -i 0 is
+    # whichever Hyprland runs now.
+    return run("hyprctl", "-i", "0", *args)
+
+
+def hypr_exec(cmd):
+    """Start `cmd` the way a Hyprland keybinding does: in Hyprland's own
+    context, not deckd's cgroup, so it outlives a deckd restart."""
+    hyprctl("dispatch", "exec", cmd)
 
 
 def next_step(steps, current):
@@ -175,51 +189,95 @@ class MicMute(Key):
         run("pactl", "set-source-mute", "@DEFAULT_SOURCE@", "toggle")
 
 
-class SpeakerMute(Key):
-    label = "Sound"
+class MeetingRecord(Key):
+    """scripts/meeting-record.sh, same as SUPER+ALT+C. Records the call,
+    then transcribes it with whisper in the background."""
+
+    label = "Meeting"
+    state_dir = os.path.join(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"), "meeting-record")
 
     def face(self):
-        if run("pactl", "get-sink-mute", "@DEFAULT_SINK@").endswith("yes"):
-            return Face(G_VOL_OFF, "Sound", fg=BASE, bg=RED)
-        return Face(G_VOL, "Sound", fg=TEXT)
+        try:
+            with open(os.path.join(self.state_dir, "state.json")) as f:
+                cls = json.load(f).get("class", "stopped")
+        except (OSError, ValueError):
+            cls = "stopped"
+        if cls == "recording":
+            return Face(G_MEETING, "Recording", fg=BASE, bg=RED)
+        if cls == "transcribing":
+            return Face(G_MEETING, "Transcribe", fg=BASE, bg=YELLOW, sub=self._progress())
+        return Face(G_MEETING, "Meeting", fg=TEXT)
+
+    def _progress(self):
+        # The script runs whisper with --print-progress into this log.
+        try:
+            with open(os.path.join(self.state_dir, "whisper.log")) as f:
+                found = re.findall(r"progress = *(\d+)%", f.read())
+        except OSError:
+            return None
+        return f"{found[-1]}%" if found else None
 
     def press(self):
-        run("pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle")
+        hypr_exec(os.path.expanduser("~/.config/scripts/meeting-record.sh toggle"))
 
 
-class DoNotDisturb(Key):
-    """swaync's do-not-disturb (same as CTRL+SHIFT+D)."""
+class Dictation(Key):
+    """voxtype, same as SUPER+C: types what you say into the focused text box."""
 
-    label = "DND"
+    label = "Dictate"
 
     def face(self):
-        state = run("swaync-client", "-D")
-        if state == "true":
-            return Face(G_BELL_OFF, "DND", fg=BASE, bg=MAUVE)
-        if state == "false":
-            return Face(G_BELL, "DND", fg=TEXT)
-        return OFFLINE(self.label)
+        try:
+            cls = json.loads(run("voxtype", "status", "--format", "json")).get("class", "idle")
+        except ValueError:
+            return OFFLINE(self.label)
+        if cls == "recording":
+            return Face(G_DICTATE, "Listening", fg=BASE, bg=RED)
+        if cls == "transcribing":
+            return Face(G_DICTATE, "Typing", fg=BASE, bg=YELLOW)
+        return Face(G_DICTATE, "Dictate", fg=TEXT)
 
     def press(self):
-        run("swaync-client", "-d")
+        run("voxtype", "record", "toggle")
 
 
-class Lock(Key):
-    """Lock via logind, so hypridle runs hyprlock (hypr/hypridle.conf)."""
+class Factory(Key):
+    """Agent factory: hc terminals whose program reports its status (Claude
+    Code, Codex). Tap focuses the rodeo window, or opens herdr-select like
+    SUPER+SHIFT+Return when there is none.
 
-    label = "Lock"
+    Top-right shows working/total. The key turns peach when an agent is
+    blocked on you (a permission or a question), red on an error."""
+
+    label = "Factory"
+    window_class = "dev.herdr.rodeo"
 
     def face(self):
-        return Face(G_LOCK, "Lock", fg=TEXT)
+        try:
+            terms = json.loads(run("hc", "ls", "--json"))["terminals"]
+        except (ValueError, KeyError, subprocess.TimeoutExpired):
+            return OFFLINE(self.label)
+        states = [t["status"]["state"] for t in terms if t.get("status")]
+        if not states:
+            return Face(G_ROBOT, "Factory", fg=SUBTEXT)
+        n = lambda st: sum(1 for x in states if x == st)
+        sub = f"{n('working')}/{len(states)}"
+        if n("blocked"):
+            return Face(G_ROBOT, f"{n('blocked')} waiting", fg=BASE, bg=PEACH, sub=sub)
+        if n("error"):
+            return Face(G_ROBOT, f"{n('error')} error", fg=BASE, bg=RED, sub=sub)
+        if n("working"):
+            return Face(G_ROBOT, f"{n('working')} working", fg=BASE, bg=BLUE, sub=sub)
+        return Face(G_ROBOT, f"{len(states)} idle", fg=TEXT, sub=sub)
 
     def press(self):
-        # A user service isn't in a session; lock the user's graphical one.
-        session = run("loginctl", "show-user", "--property=Display", "--value")
-        if session:
-            run("loginctl", "lock-session", session)
-
-    def hold(self):
-        pass
+        clients = json.loads(hyprctl("clients", "-j") or "[]")
+        for c in clients:
+            if c.get("class") == self.window_class:
+                hyprctl("dispatch", "focuswindow", f"address:{c['address']}")
+                return
+        # Same as SUPER+SHIFT+Return in hypr/hyprland.conf.
+        hypr_exec(f"ghostty --class={self.window_class} -e herdr-select --app=rodeo")
 
 
 class Deck:
@@ -318,9 +376,9 @@ def main():
         ShellyRGBW(cfg["officeLight"], "Office"),
         ElgatoLight(cfg["keyLight"], "Key Light"),
         MicMute(),
-        SpeakerMute(),
-        DoNotDisturb(),
-        Lock(),
+        MeetingRecord(),
+        Dictation(),
+        Factory(),
     ]
     fonts = {
         "glyph": ImageFont.truetype(cfg["fontRegular"], 34),
