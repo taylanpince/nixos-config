@@ -31,7 +31,7 @@ in
     settings.devices.pennyworth = {
       id = "ZS4LZUV-7B2KCKM-ZGPS5SY-W5S52DJ-2JYYUHP-R3PNKHW-M2UQKOP-LSURWAG";
       # Its tailnet address: WARP's DNS doesn't resolve tailnet names here.
-      addresses = [ "tcp://100.87.71.107:22000" ];
+      addresses = [ "tcp://100.87.173.23:22000" ];
     };
     settings.folders.pennyworth-transcripts = {
       path = "/home/taylan/Documents/transcripts";
