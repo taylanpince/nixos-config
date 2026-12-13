@@ -3,7 +3,9 @@
 # (ctrl+shift+,) with no rebuild:  ln -sfn ~/config/ghostty ~/.config/ghostty
 
 font-family = JetBrainsMono Nerd Font
-font-size = 24
+# GTK multiplies this by the desktop text scale (GDK_DPI_SCALE=1.5 in
+# hyprland.conf), so 16 here matches kitty's font_size 24.
+font-size = 16
 
 window-padding-x = 12,6
 window-padding-y = 6
