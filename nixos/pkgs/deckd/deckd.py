@@ -14,10 +14,12 @@ import json
 import logging
 import os
 import re
+import socket
 import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 
 from PIL import Image, ImageDraw, ImageFont
@@ -58,7 +60,46 @@ G_OFFLINE = "\U000f05aa"
 OPTICAL_X = {G_DICTATE: 0.359}
 
 
+AVAHI_SOCKET = "/run/avahi-daemon/socket"
+_mdns_last = {}  # .local name -> last address Avahi gave us
+
+
+def resolve_mdns(name, timeout=2.0):
+    """Ask Avahi for a .local name's IPv4 address over its simple-protocol
+    socket, bypassing NSS. nss-mdns first asks unicast DNS for a `local.`
+    SOA; under WARP that goes to the router, which may never answer, and
+    every lookup then stalls past its timeout. Falls back to the last
+    address seen, then to the name itself."""
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(timeout)
+            s.connect(AVAHI_SOCKET)
+            s.sendall(f"RESOLVE-HOSTNAME-IPV4 {name}\n".encode())
+            reply = s.makefile().readline().split()
+        # "+ <iface> <proto> <name> <address>" on success, "-..." otherwise.
+        if len(reply) == 5 and reply[0] == "+":
+            _mdns_last[name] = reply[4]
+        else:
+            log.debug("avahi could not resolve %s: %s", name, " ".join(reply))
+    except OSError as e:
+        log.debug("avahi lookup of %s failed: %s", name, e)
+    return _mdns_last.get(name, name)
+
+
+def with_mdns(url):
+    """`url` with a .local host replaced by its address from Avahi."""
+    parts = urllib.parse.urlsplit(url)
+    host = parts.hostname
+    if not host or not host.lower().endswith(".local"):
+        return url
+    netloc = resolve_mdns(host)
+    if parts.port:
+        netloc += f":{parts.port}"
+    return urllib.parse.urlunsplit(parts._replace(netloc=netloc))
+
+
 def http_json(url, data=None, method="GET", timeout=2.0):
+    url = with_mdns(url)
     body = json.dumps(data).encode() if data is not None else None
     req = urllib.request.Request(url, data=body, method=method)
     if body is not None:
