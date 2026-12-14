@@ -12,8 +12,9 @@ If `penny whoami` says you aren't signed in, stop and tell Taylan: he runs `penn
 ## Read
 
 ```sh
-penny board                          # Triage, Today, Tomorrow, Later, Backlog
-penny board --bucket today           # one column; --query <text> to search
+penny board                          # Triage, In Progress, Later, Backlog, Snoozed
+penny board --bucket active          # one column; --query <text> filters what's on the board
+penny search <text>                  # every task, closed ones too, by title or description
 penny show PEN-123                   # the task, its crew and the latest conversation (--all for everything)
 penny agents                         # what the crew is working on now
 ```
